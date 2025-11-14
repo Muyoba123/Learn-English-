@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentences Quiz</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: #f0f4ff;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 500px;
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        flex-wrap: wrap;
+      }
+      .back-btn {
+        background: #f0f0f0;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #555;
+        transition: 0.2s;
+      }
+      .back-btn:hover {
+        background: #e0e0e0;
+      }
+
+      .timer-score {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: 600;
+        color: #333;
+        flex-wrap: wrap;
+      }
+      .timer {
+        background: #fff;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 2px solid #e0e0e0;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .timer-bar {
+        height: 4px;
+        background: #0288d1;
+        width: 100%;
+        border-radius: 2px;
+        transition: width 0.3s ease;
+      }
+
+      .progress-container {
+        height: 8px;
+        background: #e0e0e0;
+        margin: 0 20px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #29b6f6, #0288d1);
+        width: 0;
+        border-radius: 4px;
+        transition: width 0.4s ease;
+      }
+
+      .content {
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .title::after {
+        content: "🗣️";
+        font-size: 24px;
+      }
+
+      .question-counter {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+      .instruction {
+        font-size: 18px;
+        color: #444;
+        margin-bottom: 20px;
+      }
+      .sentence-area {
+        min-height: 70px;
+        border: 2px dashed #bbb;
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        background: #fafafa;
+        transition: 0.3s;
+      }
+      .sentence-area.correct {
+        border-color: #22c55e;
+        background: #e9fbe9;
+      }
+      .sentence-area.incorrect {
+        border-color: #ef4444;
+        background: #fde8e8;
+      }
+
+      .word-bank {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 25px;
+      }
+      .word {
+        padding: 10px 18px;
+        background: #29b6f6;
+        color: #fff;
+        border-radius: 12px;
+        cursor: grab;
+        font-weight: 600;
+        transition: 0.2s;
+        user-select: none;
+      }
+      .word:hover {
+        background: #0288d1;
+        transform: scale(1.05);
+      }
+
+      .stats {
+        font-size: 14px;
+        color: #555;
+        margin-top: 5px;
+      }
+
+      .play-again-btn,
+      .nav-btn {
+        margin-top: 15px;
+        padding: 14px 30px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .play-again-btn {
+        background: #0288d1;
+        color: #fff;
+      }
+      .play-again-btn:hover {
+        background: #0277bd;
+      }
+      .nav-btn {
+        background: #0277bd;
+        color: #fff;
+        margin-left: 10px;
+      }
+      .nav-btn:hover {
+        background: #01579b;
+      }
+
+      /* --- Results Screen --- */
+      #results {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .result-card {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        animation: fadeIn 0.5s ease;
+      }
+      .result-score {
+        font-size: 48px;
+        font-weight: 700;
+        color: #10b981;
+        margin: 20px 0;
+      }
+      .result-pct {
+        font-size: 28px;
+        font-weight: 600;
+        color: #0288d1;
+        margin-bottom: 15px;
+      }
+      .result-msg {
+        font-size: 20px;
+        color: #555;
+        margin-bottom: 25px;
+      }
+      .result-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div id="quizWrapper">
+        <div class="header" id="header">
+          <div class="timer-score">
+            <div class="timer" id="timerDisplay">
+              <span id="timeLeft">3:00</span>
+              <div class="timer-bar" id="timerBar"></div>
+            </div>
+            <div>
+              Score: <span id="score">0</span> / <span id="total">0</span>
+            </div>
+            <div class="stats">
+              Last: <span id="lastScore">0</span> | Best:
+              <span id="bestScore">0</span> | Attempts:
+              <span id="attempts">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="content" id="quizContent">
+          <h1 class="title">Sentences Quiz</h1>
+          <p class="question-counter">
+            Question <span id="currentQuestion">1</span> of 5
+          </p>
+          <p class="instruction">
+            Drag the words below to form a correct sentence:
+          </p>
+          <div
+            class="sentence-area"
+            id="sentenceArea"
+            ondrop="dropWord(event)"
+            ondragover="allowDrop(event)"></div>
+          <div class="word-bank" id="wordBank"></div>
+        </div>
+      </div>
+      <div id="results"></div>
+    </div>
+
+    <script>
+      const sentences = [
+        {
+          correct: "I love learning English",
+          words: ["love", "I", "learning", "English"],
+        },
+        {
+          correct: "The cat is sleeping",
+          words: ["is", "The", "cat", "sleeping"],
+        },
+        {
+          correct: "We are going to school",
+          words: ["school", "are", "going", "We", "to"],
+        },
+        {
+          correct: "She likes to read books",
+          words: ["read", "She", "likes", "books", "to"],
+        },
+        {
+          correct: "They play football everyday",
+          words: ["football", "They", "play", "everyday"],
+        },
+      ];
+
+      let quizData = [],
+        currentQuestion = 0,
+        score = 0,
+        isAnswered = false,
+        totalTime = 180,
+        timeLeft = totalTime,
+        timerInterval = null;
+
+      const wordBank = document.getElementById("wordBank");
+      const sentenceArea = document.getElementById("sentenceArea");
+      const curQ = document.getElementById("currentQuestion");
+      const scoreSpan = document.getElementById("score");
+      const totalSpan = document.getElementById("total");
+      const progressBar = document.getElementById("progressBar");
+      const timerBar = document.getElementById("timerBar");
+      const timeDisplay = document.getElementById("timeLeft");
+      const lastScoreSpan = document.getElementById("lastScore");
+      const bestScoreSpan = document.getElementById("bestScore");
+      const attemptsSpan = document.getElementById("attempts");
+
+      function generateQuiz() {
+        quizData = [...sentences].sort(() => 0.5 - Math.random()).slice(0, 5);
+        totalSpan.textContent = quizData.length;
+      }
+
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = totalTime;
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          updateTimerDisplay();
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showResults();
+          }
+        }, 1000);
+      }
+
+      function updateTimerDisplay() {
+        const mins = Math.floor(timeLeft / 60)
+          .toString()
+          .padStart(2, "0");
+        const secs = (timeLeft % 60).toString().padStart(2, "0");
+        timeDisplay.textContent = `${mins}:${secs}`;
+        timerBar.style.width = (timeLeft / totalTime) * 100 + "%";
+      }
+
+      function loadQuestion() {
+        if (currentQuestion >= quizData.length) {
+          showResults();
+          return;
+        }
+        const q = quizData[currentQuestion];
+        sentenceArea.innerHTML = "";
+        sentenceArea.classList.remove("correct", "incorrect");
+        wordBank.innerHTML = "";
+        isAnswered = false;
+
+        const shuffled = [...q.words].sort(() => 0.5 - Math.random());
+        shuffled.forEach((word) => {
+          const span = document.createElement("span");
+          span.textContent = word;
+          span.className = "word";
+          span.draggable = true;
+          span.ondragstart = dragWord;
+          wordBank.appendChild(span);
+        });
+        curQ.textContent = currentQuestion + 1;
+        progressBar.style.width =
+          (currentQuestion / quizData.length) * 100 + "%";
+      }
+
+      function allowDrop(e) {
+        e.preventDefault();
+      }
+      function dragWord(e) {
+        e.dataTransfer.setData("text", e.target.textContent);
+      }
+      function dropWord(e) {
+        e.preventDefault();
+        if (isAnswered) return;
+        const word = e.dataTransfer.getData("text");
+        const wordElem = Array.from(wordBank.children).find(
+          (w) => w.textContent === word
+        );
+        if (wordElem) sentenceArea.appendChild(wordElem);
+        if (wordBank.children.length === 0) checkSentence();
+      }
+
+      function checkSentence() {
+        isAnswered = true;
+        const formed = Array.from(sentenceArea.children)
+          .map((w) => w.textContent)
+          .join(" ");
+        const correct = quizData[currentQuestion].correct;
+        if (formed === correct) {
+          score++;
+          scoreSpan.textContent = score;
+          sentenceArea.classList.add("correct");
+        } else {
+          sentenceArea.classList.add("incorrect");
+        }
+
+        setTimeout(() => {
+          currentQuestion++;
+          loadQuestion();
+        }, 2000);
+      }
+
+      function loadStoredScores() {
+        lastScoreSpan.textContent =
+          localStorage.getItem("sentencesLastScore") || 0;
+        bestScoreSpan.textContent =
+          localStorage.getItem("sentencesBestScore") || 0;
+        attemptsSpan.textContent =
+          localStorage.getItem("sentencesAttempts") || 0;
+      }
+
+      function showResults() {
+        clearInterval(timerInterval);
+        const lastScore = score;
+        const bestScore = Math.max(
+          score,
+          localStorage.getItem("sentencesBestScore") || 0
+        );
+        const attempts =
+          parseInt(localStorage.getItem("sentencesAttempts") || 0) + 1;
+        localStorage.setItem("sentencesLastScore", lastScore);
+        localStorage.setItem("sentencesBestScore", bestScore);
+        localStorage.setItem("sentencesAttempts", attempts);
+        loadStoredScores();
+
+        const pct = Math.round((score / quizData.length) * 100);
+        let msg = "",
+          msgColor = "";
+        if (pct === 100) {
+          msg = "Perfect Score! 🏆";
+          msgColor = "#f59e0b";
+        } else if (pct >= 80) {
+          msg = "Excellent! 🎉";
+          msgColor = "#10b981";
+        } else if (pct >= 60) {
+          msg = "Good Job! 👍";
+          msgColor = "#3b82f6";
+        } else {
+          msg = "Keep Practicing! 💪";
+          msgColor = "#ef4444";
+        }
+
+        document.getElementById("quizWrapper").style.display = "none";
+        document.getElementById("results").innerHTML = `
+    <div class="result-card">
+      <h1 class="title">Quiz Complete! 🎉</h1>
+      <p class="result-score">${score} / ${quizData.length}</p>
+      <p class="result-pct">${pct}%</p>
+      <p class="result-msg" style="color:${msgColor}">${msg}</p>
+      <div class="result-btns">
+        <button class="play-again-btn" onclick="restartQuiz()">Play Again</button>
+        <button class="nav-btn" onclick="goHome()">🏠 Home</button>
+        <button class="nav-btn" onclick="goToColors()">🎨 Colors Quiz</button>
+      </div>
+    </div>
+  `;
+        document.getElementById("results").style.display = "block";
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        scoreSpan.textContent = "0";
+        document.getElementById("quizWrapper").style.display = "block";
+        document.getElementById("results").style.display = "none";
+        startTimer();
+        generateQuiz();
+        loadQuestion();
+      }
+
+      function goBack() {
+        window.location.href = "index.html";
+      }
+      function goHome() {
+        window.location.href = "index.html";
+      }
+      function goToColors() {
+        window.location.href = "color-quiz.html";
+      }
+
+      window.onload = () => {
+        generateQuiz();
+        startTimer();
+        loadStoredScores();
+        loadQuestion();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Final Achievement Quiz</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(to bottom, #ffe0b2, #ffcc80);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 500px;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #ff6f00;
+      }
+      .question {
+        font-size: 20px;
+        margin-bottom: 40px;
+        color: #555;
+      }
+      .start-btn {
+        padding: 16px 40px;
+        font-size: 18px;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(to right, #ff9800, #f57c00);
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .start-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="title">Welcome to Your Final Achievement Quiz! 🎉</h1>
+      <p class="question">Are you ready to test what you have learned?</p>
+      <button class="start-btn" onclick="startQuiz()">Start Quiz 🚀</button>
+    </div>
+
+    <script>
+      function startQuiz() {
+        // Redirect to the main quiz page
+        window.location.href = "final-quiz.html";
+      }
+    </script>
+  </body>
+</html>

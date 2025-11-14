@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Progress</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f9ff;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #333;
+      }
+      button {
+        display: block;
+        margin: 0 auto 30px auto;
+        padding: 10px 20px;
+        font-size: 16px;
+        background: #4facfe;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      button:hover {
+        background: #3a92f2;
+      }
+      .quiz-progress {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 16px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+      .quiz-progress h2 {
+        margin: 0 0 10px 0;
+        font-size: 20px;
+        color: #1e40af;
+      }
+      .progress-bar-container {
+        height: 12px;
+        background: #e0e0e0;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(to right, #4facfe, #f7b42c);
+        border-radius: 6px;
+        transition: width 0.4s ease;
+      }
+      .progress-text {
+        margin-top: 5px;
+        font-size: 14px;
+        color: #555;
+      }
+      .no-progress {
+        text-align: center;
+        color: #888;
+        margin-top: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Quiz Progress</h1>
+      <button id="resetBtn">Reset All Progress</button>
+      <div id="progressContainer"></div>
+    </div>
+
+    <script>
+      // All quiz categories
+      const quizzes = [
+        { key: "quiz_animals", name: "Animals Quiz" },
+        { key: "quiz_colors", name: "Colors Quiz" },
+        { key: "quiz_shapes", name: "Shapes Quiz" },
+        { key: "quiz_fruits", name: "Fruits Quiz" },
+        { key: "quiz_numbers", name: "Numbers Quiz" },
+        { key: "quiz_family", name: "Family Quiz" },
+        { key: "quiz_sentences", name: "Sentences Quiz" },
+      ];
+
+      const container = document.getElementById("progressContainer");
+      const resetBtn = document.getElementById("resetBtn");
+
+      // Load and display progress
+      function displayProgress() {
+        container.innerHTML = ""; // clear previous
+        let anyProgress = false;
+
+        quizzes.forEach((q) => {
+          const stats = JSON.parse(localStorage.getItem(q.key));
+          if (stats && stats.last !== undefined) {
+            anyProgress = true;
+            const lastScore = stats.last;
+            const bestScore = stats.best;
+            const attempts = stats.attempts;
+            const total = stats.totalQuestions || 5; // fallback if not saved
+            const pct = Math.round((lastScore / total) * 100);
+
+            const div = document.createElement("div");
+            div.className = "quiz-progress";
+            div.innerHTML = `
+                <h2>${q.name}</h2>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width:${pct}%;"></div>
+                </div>
+                <div class="progress-text">
+                    Last: ${lastScore} / ${total} (${pct}%) | Best: ${bestScore} | Attempts: ${attempts}
+                </div>
+            `;
+            container.appendChild(div);
+          }
+        });
+
+        if (!anyProgress) {
+          const noDiv = document.createElement("div");
+          noDiv.className = "no-progress";
+          noDiv.textContent = "You haven't attempted any quizzes yet.";
+          container.appendChild(noDiv);
+        }
+      }
+
+      // Reset all quiz progress
+      resetBtn.addEventListener("click", () => {
+        if (confirm("Are you sure you want to reset all quiz progress?")) {
+          quizzes.forEach((q) => localStorage.removeItem(q.key));
+          displayProgress();
+        }
+      });
+
+      // Initial display
+      displayProgress();
+    </script>
+  </body>
+</html>

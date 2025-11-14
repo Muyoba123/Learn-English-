@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose Your Challenge - Fruits</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f7f9fc;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        color: #333;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 30px;
+      }
+
+      .back-btn {
+        text-decoration: none;
+        color: #333;
+        font-weight: 600;
+      }
+
+      h1 {
+        font-size: 32px;
+        margin-top: 20px;
+      }
+
+      p {
+        color: #666;
+        margin-bottom: 50px;
+      }
+
+      .challenge-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 40px;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .challenge-box {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        padding: 30px 40px;
+        width: 350px;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .challenge-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .challenge-icon {
+        font-size: 45px;
+        margin-bottom: 10px;
+        color: #3498db;
+      }
+
+      .timed .challenge-icon {
+        color: #e67e22;
+      }
+
+      .challenge-title {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 15px 0;
+        text-align: left;
+      }
+
+      ul li {
+        font-size: 16px;
+        margin: 8px 0;
+        display: flex;
+        align-items: center;
+      }
+
+      ul li i {
+        color: #2ecc71;
+        margin-right: 10px;
+      }
+
+      .timed ul li i {
+        color: #f39c12;
+      }
+
+      .start-btn {
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-size: 15px;
+        color: white;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.3s;
+      }
+
+      .practice-btn {
+        background-color: #27ae60;
+      }
+
+      .practice-btn:hover {
+        background-color: #1e8449;
+      }
+
+      .timed-btn {
+        background-color: #e67e22;
+      }
+
+      .timed-btn:hover {
+        background-color: #d35400;
+      }
+
+      footer {
+        margin-top: 60px;
+        color: #999;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="fruits.html" class="back-btn"
+        ><i class="fas fa-arrow-left"></i> Back</a
+      >
+    </header>
+
+    <h1>Choose Your Challenge! 🍎</h1>
+    <p>How do you want to practice <strong>Fruits</strong>?</p>
+
+    <div class="challenge-container">
+      <!-- Practice Mode -->
+      <div class="challenge-box">
+        <div class="challenge-icon">
+          <i class="fas fa-apple-alt"></i>
+        </div>
+        <div class="challenge-title">Practice Mode</div>
+        <p>Take your time and learn at your own pace</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i>No time pressure</li>
+          <li><i class="fas fa-check-circle"></i>Perfect for learning</li>
+          <li><i class="fas fa-check-circle"></i>Focus on accuracy</li>
+        </ul>
+        <button
+          class="start-btn practice-btn"
+          onclick="window.location.href='fruits-practice.html'">
+          Start Practice
+        </button>
+      </div>
+
+      <!-- Timed Challenge -->
+      <div class="challenge-box timed">
+        <div class="challenge-icon">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div class="challenge-title">Timed Challenge ⚡</div>
+        <p>Race against the clock and test your speed!</p>
+        <ul>
+          <li><i class="fas fa-bolt"></i>Beat the clock</li>
+          <li><i class="fas fa-bolt"></i>Extra exciting</li>
+          <li><i class="fas fa-bolt"></i>Time bonus points</li>
+        </ul>
+        <button
+          class="start-btn timed-btn"
+          onclick="window.location.href='fruits-timed.html'">
+          Start Challenge
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 English Learning App | Designed for Kids</p>
+    </footer>
+  </body>
+</html>

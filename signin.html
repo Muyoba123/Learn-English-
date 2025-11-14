@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In</title>
+<style>
+  * {
+    margin: 0; padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    animation: gradientBG 6s ease infinite alternate;
+  }
+
+  @keyframes gradientBG {
+    0% { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    100% { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  }
+
+  .container {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 350px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 10px;
+    background: #f0f0f0;
+  }
+
+  button {
+    background: #4facfe;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #00c6ff;
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome!</h1>
+    <input type="text" id="username" placeholder="Enter your name" />
+    <button onclick="login()">Sign In</button>
+  </div>
+
+<script>
+  function login() {
+    const username = document.getElementById('username').value.trim();
+    if (username === '') {
+      alert('Please enter your name');
+      return;
+    }
+    // Save name in Local Storage
+    localStorage.setItem('username', username);
+    // Go to index.html
+    window.location.href = 'index.html';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Learn Sentences</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f7f9fc;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 30px;
+      }
+
+      .back-btn {
+        text-decoration: none;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .quiz-btn {
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s;
+      }
+      .quiz-btn:hover {
+        background-color: #1e8449;
+      }
+
+      .title {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .title i {
+        font-size: 50px;
+        color: #27ae60;
+        margin-bottom: 10px;
+        animation: bounce 2s infinite ease-in-out;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      h1 {
+        font-size: 36px;
+        color: #333;
+        margin: 10px 0 5px;
+      }
+
+      p {
+        color: #777;
+        margin-bottom: 40px;
+      }
+
+      .sentence-grid {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        padding-bottom: 50px;
+      }
+
+      .sentence-card {
+        background: white;
+        width: 240px;
+        border-radius: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        transition: transform 0.3s;
+      }
+
+      .sentence-card:hover {
+        transform: scale(1.05);
+      }
+
+      .emoji-display {
+        font-size: 40px;
+        margin-bottom: 15px;
+      }
+
+      .sentence {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .listen-btn {
+        background: #00bfff;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .listen-btn:hover {
+        background: #0099cc;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="back-btn"
+        ><i class="fas fa-arrow-left"></i> Back</a
+      >
+      <a href="sentences-quiz.html" class="quiz-btn">Start Quiz</a>
+    </header>
+
+    <div class="title">
+      <i class="fas fa-comments"></i>
+      <h1>Learn Sentences</h1>
+      <p>Click "Listen" to hear each sentence</p>
+    </div>
+
+    <div class="sentence-grid">
+      <div class="sentence-card">
+        <div class="emoji-display">😊</div>
+        <div class="sentence">Hello, how are you?</div>
+        <button class="listen-btn" onclick="speak('Hello, how are you?')">
+          <i class="fas fa-volume-up"></i> Listen
+        </button>
+      </div>
+
+      <div class="sentence-card">
+        <div class="emoji-display">🍽️</div>
+        <div class="sentence">I am eating my lunch.</div>
+        <button class="listen-btn" onclick="speak('I am eating my lunch.')">
+          <i class="fas fa-volume-up"></i> Listen
+        </button>
+      </div>
+
+      <div class="sentence-card">
+        <div class="emoji-display">🏫</div>
+        <div class="sentence">I go to school every day.</div>
+        <button class="listen-btn" onclick="speak('I go to school every day.')">
+          <i class="fas fa-volume-up"></i> Listen
+        </button>
+      </div>
+
+      <div class="sentence-card">
+        <div class="emoji-display">🌧️</div>
+        <div class="sentence">It is raining outside.</div>
+        <button class="listen-btn" onclick="speak('It is raining outside.')">
+          <i class="fas fa-volume-up"></i> Listen
+        </button>
+      </div>
+
+      <div class="sentence-card">
+        <div class="emoji-display">🌙</div>
+        <div class="sentence">Good night, sleep well!</div>
+        <button class="listen-btn" onclick="speak('Good night, sleep well!')">
+          <i class="fas fa-volume-up"></i> Listen
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function speak(sentence) {
+        const msg = new SpeechSynthesisUtterance(sentence);
+        msg.lang = "en-US";
+        speechSynthesis.speak(msg);
+      }
+    </script>
+  </body>
+</html>

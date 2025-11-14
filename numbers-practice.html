@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Numbers Quiz</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(to bottom, #e0f7fa, #b2ebf2);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        flex-wrap: wrap;
+      }
+      .back-btn {
+        background: #f0f0f0;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #555;
+        transition: 0.2s;
+      }
+      .back-btn:hover {
+        background: #e0e0e0;
+      }
+      .score {
+        font-weight: 600;
+        color: #333;
+      }
+      .stats {
+        font-size: 14px;
+        color: #555;
+        margin-top: 5px;
+      }
+
+      .progress-container {
+        height: 8px;
+        background: #e0e0e0;
+        margin: 0 20px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #29b6f6, #00acc1);
+        width: 0%;
+        border-radius: 4px;
+        transition: width 0.4s ease;
+      }
+
+      .content {
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .title::after {
+        content: "🔢";
+        font-size: 24px;
+      }
+      .question-counter {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+      .number-display {
+        font-size: 100px;
+        margin: 0 auto 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 150px;
+      }
+      .question {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 30px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .option-btn {
+        padding: 16px;
+        background: #b2ebf2;
+        color: #00796b;
+        border: none;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+      .option-btn:hover:not(:disabled) {
+        background: #4dd0e1;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .option-btn.correct {
+        background: #a5d6a7 !important;
+        color: #1b5e20 !important;
+        animation: pulse 0.6s ease;
+      }
+      .option-btn.incorrect {
+        background: #ef9a9a !important;
+        color: #b71c1c !important;
+      }
+      .option-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.8;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .play-again-btn,
+      .nav-btn {
+        margin-top: 15px;
+        padding: 14px 30px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .play-again-btn {
+        background: #29b6f6;
+        color: white;
+      }
+      .play-again-btn:hover {
+        background: #0288d1;
+      }
+      .nav-btn {
+        background: #0288d1;
+        color: #fff;
+        margin-left: 10px;
+      }
+      .nav-btn:hover {
+        background: #01579b;
+      }
+
+      /* --- Results Screen Beautification --- */
+      #results {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .result-card {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        animation: fadeIn 0.5s ease;
+      }
+      .result-score {
+        font-size: 48px;
+        font-weight: 700;
+        color: #10b981;
+        margin: 20px 0;
+      }
+      .result-pct {
+        font-size: 28px;
+        font-weight: 600;
+        color: #0288d1;
+        margin-bottom: 15px;
+      }
+      .result-msg {
+        font-size: 20px;
+        color: #555;
+        margin-bottom: 25px;
+      }
+      .result-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div id="quizGame">
+        <div class="header">
+          <div class="score">
+            Score: <span id="score">0</span> / <span id="total">0</span>
+          </div>
+          <div class="stats">
+            Last: <span id="lastScore">0</span> | Best:
+            <span id="bestScore">0</span> | Attempts:
+            <span id="attempts">0</span>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="content" id="quizContent">
+          <h1 class="title">Numbers Quiz</h1>
+          <p class="question-counter">
+            Question <span id="currentQuestion">1</span> of
+            <span id="totalQuestions">5</span>
+          </p>
+          <div class="number-display" id="numberBall">1️⃣</div>
+          <p class="question">Which number is this?</p>
+          <div class="options" id="optionsContainer"></div>
+        </div>
+      </div>
+      <div id="results"></div>
+    </div>
+
+    <script>
+      const QUIZ_CATEGORY = "numbers";
+      const STORAGE_KEY = `quiz_${QUIZ_CATEGORY}`;
+      const PROGRESS_KEY = `quiz_${QUIZ_CATEGORY}_state`;
+
+      const numberPalette = [
+        { name: "one", icon: "1️⃣" },
+        { name: "two", icon: "2️⃣" },
+        { name: "three", icon: "3️⃣" },
+        { name: "four", icon: "4️⃣" },
+        { name: "five", icon: "5️⃣" },
+        { name: "six", icon: "6️⃣" },
+        { name: "seven", icon: "7️⃣" },
+        { name: "eight", icon: "8️⃣" },
+        { name: "nine", icon: "9️⃣" },
+        { name: "ten", icon: "🔟" },
+      ];
+
+      let quizData = [],
+        currentQuestion = 0,
+        score = 0,
+        isAnswered = false;
+
+      const numberBall = document.getElementById("numberBall");
+      const optionsContainer = document.getElementById("optionsContainer");
+      const progressBar = document.getElementById("progressBar");
+      const currentQNum = document.getElementById("currentQuestion");
+      const totalQNum = document.getElementById("totalQuestions");
+      const scoreDisplay = document.getElementById("score");
+      const totalDisplay = document.getElementById("totalQuestions");
+      const resultsDiv = document.getElementById("results");
+      const lastScoreSpan = document.getElementById("lastScore");
+      const bestScoreSpan = document.getElementById("bestScore");
+      const attemptsSpan = document.getElementById("attempts");
+
+      function loadStats() {
+        const stats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+        lastScoreSpan.textContent = stats.last;
+        bestScoreSpan.textContent = stats.best;
+        attemptsSpan.textContent = stats.attempts;
+      }
+      function saveStats() {
+        const stats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+        stats.last = score;
+        stats.best = Math.max(stats.best, score);
+        stats.attempts += 1;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        loadStats();
+      }
+
+      function saveProgress() {
+        localStorage.setItem(
+          PROGRESS_KEY,
+          JSON.stringify({ quizData, currentQuestion, score })
+        );
+      }
+      function loadProgress() {
+        const saved = localStorage.getItem(PROGRESS_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          quizData = data.quizData;
+          currentQuestion = data.currentQuestion;
+          score = data.score;
+          scoreDisplay.textContent = score;
+          totalDisplay.textContent = quizData.length;
+          totalQNum.textContent = quizData.length;
+          return true;
+        }
+        return false;
+      }
+      function clearProgress() {
+        localStorage.removeItem(PROGRESS_KEY);
+      }
+
+      function generateQuiz() {
+        const shuffled = [...numberPalette].sort(() => 0.5 - Math.random());
+        quizData = shuffled.slice(0, 5).map((n) => {
+          const wrong = numberPalette
+            .filter((x) => x.name !== n.name)
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 3)
+            .map((x) => x.name);
+          return {
+            icon: n.icon,
+            correct: n.name,
+            options: [n.name, ...wrong].sort(() => 0.5 - Math.random()),
+          };
+        });
+        totalDisplay.textContent = quizData.length;
+        totalQNum.textContent = quizData.length;
+      }
+
+      function loadQuestion() {
+        if (currentQuestion >= quizData.length) {
+          showResults();
+          return;
+        }
+        const q = quizData[currentQuestion];
+        numberBall.textContent = q.icon;
+        optionsContainer.innerHTML = "";
+        isAnswered = false;
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => selectAnswer(opt, btn);
+          optionsContainer.appendChild(btn);
+        });
+        currentQNum.textContent = currentQuestion + 1;
+        updateProgress();
+        saveProgress();
+      }
+
+      function selectAnswer(answer, btn) {
+        if (isAnswered) return;
+        isAnswered = true;
+        const correct = quizData[currentQuestion].correct;
+        const isCorrect = answer === correct;
+        document.querySelectorAll(".option-btn").forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === correct) b.classList.add("correct");
+          else if (b.textContent === answer && !isCorrect)
+            b.classList.add("incorrect");
+        });
+        if (isCorrect) {
+          score++;
+          scoreDisplay.textContent = score;
+        }
+        saveProgress();
+        setTimeout(() => {
+          currentQuestion++;
+          loadQuestion();
+        }, 1500);
+      }
+
+      function updateProgress() {
+        progressBar.style.width =
+          ((currentQuestion + 1) / quizData.length) * 100 + "%";
+      }
+
+      function showResults() {
+        clearProgress();
+        saveStats();
+        const pct = Math.round((score / quizData.length) * 100);
+        let msg = "",
+          msgColor = "";
+        if (pct === 100) {
+          msg = "Perfect Score! 🌟";
+          msgColor = "#f59e0b";
+        } else if (pct >= 80) {
+          msg = "Excellent! 🏆";
+          msgColor = "#10b981";
+        } else if (pct >= 60) {
+          msg = "Good Job! 👍";
+          msgColor = "#3b82f6";
+        } else {
+          msg = "Keep Practicing! 💪";
+          msgColor = "#ef4444";
+        }
+
+        document.getElementById("quizGame").style.display = "none";
+        resultsDiv.innerHTML = `
+        <div class="result-card">
+            <h1 class="title">Quiz Complete! 🎉</h1>
+            <p class="result-score">${score} / ${quizData.length}</p>
+            <p class="result-pct">${pct}%</p>
+            <p class="result-msg" style="color:${msgColor}">${msg}</p>
+            <div class="result-btns">
+                <button class="play-again-btn" onclick="restartQuiz()">Play Again</button>
+                <button class="nav-btn" onclick="goHome()">🏠 Home</button>
+                <button class="nav-btn" onclick="goToColors()">🎨 Colors Quiz</button>
+            </div>
+        </div>
+    `;
+        resultsDiv.style.display = "block";
+      }
+
+      function restartQuiz() {
+        document.getElementById("quizGame").style.display = "block";
+        resultsDiv.style.display = "none";
+        currentQuestion = 0;
+        score = 0;
+        scoreDisplay.textContent = "0";
+        generateQuiz();
+        loadQuestion();
+      }
+
+      function goBack() {
+        window.location.href = "index.html";
+      }
+      function goHome() {
+        window.location.href = "index.html";
+      }
+      function goToColors() {
+        window.location.href = "color-quiz.html";
+      }
+
+      window.onload = () => {
+        loadStats();
+        const resumed = loadProgress();
+        if (!resumed) generateQuiz();
+        loadQuestion();
+      };
+    </script>
+  </body>
+</html>

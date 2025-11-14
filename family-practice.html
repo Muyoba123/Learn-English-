@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Family Quiz</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(to bottom, #f0f8ff, #d1e8ff);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .quiz-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+      }
+      .header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+      }
+      .back-btn {
+        background: #f0f0f0;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #555;
+        transition: 0.2s;
+      }
+      .back-btn:hover {
+        background: #e0e0e0;
+      }
+      .score {
+        font-weight: 600;
+        color: #333;
+      }
+      .progress-container {
+        height: 8px;
+        background: #e0e0e0;
+        margin: 0 20px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #4fc3f7, #0288d1);
+        width: 0%;
+        border-radius: 4px;
+        transition: 0.4s;
+      }
+      .content {
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .title::after {
+        content: "👨‍👩‍👧‍👦";
+        font-size: 24px;
+      }
+      .question-counter {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+      .family-display {
+        font-size: 100px;
+        margin: 0 auto 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 150px;
+      }
+      .question {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 30px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .option-btn {
+        padding: 16px;
+        background: #b3e5fc;
+        color: #01579b;
+        border: none;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+      .option-btn:hover:not(:disabled) {
+        background: #81d4fa;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .option-btn.correct {
+        background: #a5d6a7 !important;
+        color: #1b5e20 !important;
+        animation: pulse 0.6s ease;
+      }
+      .option-btn.incorrect {
+        background: #ef9a9a !important;
+        color: #b71c1c !important;
+      }
+      .option-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.8;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .play-again-btn,
+      .nav-btn {
+        margin-top: 15px;
+        padding: 14px 30px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .play-again-btn {
+        background: #4fc3f7;
+        color: white;
+      }
+      .play-again-btn:hover {
+        background: #0288d1;
+      }
+      .nav-btn {
+        background: #0288d1;
+        color: #fff;
+        margin-left: 10px;
+      }
+      .nav-btn:hover {
+        background: #01579b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div class="header">
+        <div class="score">
+          Score: <span id="score">0</span> / <span id="total">0</span>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="content" id="quizContent">
+        <h1 class="title">Family Quiz</h1>
+        <p class="question-counter">
+          Question <span id="currentQuestion">1</span> of
+          <span id="totalQuestions">5</span>
+        </p>
+        <div class="family-display" id="familyBall">👩</div>
+        <p class="question">Which family member is this?</p>
+        <div class="options" id="optionsContainer"></div>
+      </div>
+    </div>
+
+    <script>
+      const QUIZ_KEY = "quiz_family";
+      const familyPalette = [
+        { name: "Father", icon: "👨" },
+        { name: "Mother", icon: "👩" },
+        { name: "Brother", icon: "👦" },
+        { name: "Sister", icon: "👧" },
+        { name: "Grandfather", icon: "👴" },
+        { name: "Grandmother", icon: "👵" },
+        { name: "Baby", icon: "👶" },
+        { name: "Uncle", icon: "🧑‍🦱" },
+        { name: "Aunt", icon: "🧑‍🦰" },
+        { name: "Cousin", icon: "🧒" },
+      ];
+
+      let quizData = [],
+        currentQuestion = 0,
+        score = 0,
+        isAnswered = false;
+
+      let familyBall = document.getElementById("familyBall");
+      let optionsContainer = document.getElementById("optionsContainer");
+      let progressBar = document.getElementById("progressBar");
+      let currentQNum = document.getElementById("currentQuestion");
+      let totalQNum = document.getElementById("totalQuestions");
+      let scoreDisplay = document.getElementById("score");
+
+      // Stats
+      function loadStats() {
+        const data = JSON.parse(localStorage.getItem(QUIZ_KEY)) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+      }
+      function saveStats() {
+        const data = JSON.parse(localStorage.getItem(QUIZ_KEY)) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+        data.last = score;
+        data.best = Math.max(data.best, score);
+        data.attempts += 1;
+        localStorage.setItem(QUIZ_KEY, JSON.stringify(data));
+      }
+
+      // Generate quiz questions
+      function generateQuiz() {
+        const shuffled = [...familyPalette].sort(() => 0.5 - Math.random());
+        quizData = shuffled.slice(0, 5).map((member) => {
+          const wrong = familyPalette
+            .filter((f) => f.name !== member.name)
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 3)
+            .map((f) => f.name);
+          return {
+            icon: member.icon,
+            correct: member.name,
+            options: [member.name, ...wrong].sort(() => 0.5 - Math.random()),
+          };
+        });
+        totalQNum.textContent = quizData.length;
+        scoreDisplay.textContent = score;
+      }
+
+      function loadQuestion() {
+        if (currentQuestion >= quizData.length) {
+          showResults();
+          return;
+        }
+        const q = quizData[currentQuestion];
+        familyBall.textContent = q.icon;
+        optionsContainer.innerHTML = "";
+        isAnswered = false;
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => selectAnswer(opt, btn);
+          optionsContainer.appendChild(btn);
+        });
+        currentQNum.textContent = currentQuestion + 1;
+        updateProgress();
+      }
+
+      function selectAnswer(answer, btn) {
+        if (isAnswered) return;
+        isAnswered = true;
+        const correct = quizData[currentQuestion].correct;
+        const isCorrect = answer === correct;
+        document.querySelectorAll(".option-btn").forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === correct) b.classList.add("correct");
+          else if (b === btn && !isCorrect) b.classList.add("incorrect");
+        });
+        if (isCorrect) score++;
+        scoreDisplay.textContent = score;
+        setTimeout(() => {
+          currentQuestion++;
+          loadQuestion();
+        }, 1500);
+      }
+
+      function updateProgress() {
+        progressBar.style.width =
+          (currentQuestion / quizData.length) * 100 + "%";
+      }
+
+      function showResults() {
+        saveStats();
+        const pct = Math.round((score / quizData.length) * 100);
+        const message =
+          pct === 100
+            ? "Perfect Score! 🌟"
+            : pct >= 80
+            ? "Excellent! 🏆"
+            : pct >= 60
+            ? "Good Job! 👍"
+            : "Keep Practicing! 💪";
+        quizData = [];
+        currentQuestion = 0;
+        document.getElementById("quizContent").innerHTML = `
+        <h1 class="title">Quiz Complete! 🎉</h1>
+        <p style="font-size:32px; margin:20px 0; font-weight:700; color:#333;">${score} / 5</p>
+        <p style="font-size:20px; color:#10b981; margin:15px 0;">${pct}%</p>
+        <p style="color:#666; margin:20px 0;">${message}</p>
+        <button class="play-again-btn" onclick="restartQuiz()">Play Again</button>
+        <button class="nav-btn" onclick="goToIndex()">🏠 Home</button>
+        <button class="nav-btn" onclick="goToColorQuiz()">🎨 Colors Quiz</button>
+    `;
+      }
+
+      function restartQuiz() {
+        score = 0;
+        currentQuestion = 0;
+        scoreDisplay.textContent = score;
+
+        // Reset quizContent HTML
+        document.getElementById("quizContent").innerHTML = `
+        <h1 class="title">Family Quiz</h1>
+        <p class="question-counter">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">5</span></p>
+        <div class="family-display" id="familyBall">👩</div>
+        <p class="question">Which family member is this?</p>
+        <div class="options" id="optionsContainer"></div>
+    `;
+
+        // Reassign DOM elements
+        familyBall = document.getElementById("familyBall");
+        optionsContainer = document.getElementById("optionsContainer");
+        currentQNum = document.getElementById("currentQuestion");
+        totalQNum = document.getElementById("totalQuestions");
+
+        generateQuiz();
+        loadQuestion();
+      }
+
+      function goBack() {
+        window.location.href = "family.html";
+      }
+      function goToIndex() {
+        window.location.href = "index.html";
+      }
+      function goToColorQuiz() {
+        window.location.href = "color-quiz.html";
+      }
+
+      window.onload = () => {
+        loadStats();
+        generateQuiz();
+        loadQuestion();
+      };
+    </script>
+  </body>
+</html>

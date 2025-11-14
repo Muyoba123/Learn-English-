@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentences Quiz</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(to bottom, #f3e5f5, #e1bee7);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 500px;
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        flex-wrap: wrap;
+      }
+      .back-btn {
+        background: #f0f0f0;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #555;
+        transition: background 0.2s;
+      }
+      .back-btn:hover {
+        background: #e0e0e0;
+      }
+      .score {
+        font-weight: 600;
+        color: #333;
+        flex-wrap: wrap;
+        display: flex;
+        gap: 10px;
+      }
+      .stats {
+        font-size: 14px;
+        color: #555;
+      }
+
+      .progress-container {
+        height: 8px;
+        background: #e0e0e0;
+        margin: 0 20px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #9c27b0, #7b1fa2);
+        width: 0%;
+        border-radius: 4px;
+        transition: width 0.4s ease;
+      }
+
+      .content {
+        padding: 30px 20px;
+        text-align: center;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .title::after {
+        content: "📝";
+        font-size: 24px;
+      }
+
+      .question-counter {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 25px;
+      }
+
+      .sentence-target {
+        min-height: 60px;
+        border: 2px dashed #9c27b0;
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        background: #f3e5f5;
+      }
+      .words-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .word {
+        background: #ce93d8;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 16px;
+        cursor: grab;
+        font-size: 16px;
+        transition: transform 0.2s;
+      }
+      .word:active {
+        transform: scale(1.1);
+      }
+
+      .feedback {
+        font-size: 18px;
+        margin-top: 20px;
+        color: #333;
+        min-height: 24px;
+      }
+
+      .play-again-btn,
+      .nav-btn {
+        margin-top: 15px;
+        padding: 14px 30px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .play-again-btn {
+        background: #9c27b0;
+        color: white;
+      }
+      .play-again-btn:hover {
+        background: #7b1fa2;
+      }
+      .nav-btn {
+        background: #7b1fa2;
+        color: #fff;
+        margin-left: 10px;
+      }
+      .nav-btn:hover {
+        background: #4a148c;
+      }
+
+      /* --- Results Screen --- */
+      #results {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .result-card {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        animation: fadeIn 0.5s ease;
+      }
+      .result-score {
+        font-size: 48px;
+        font-weight: 700;
+        color: #10b981;
+        margin: 20px 0;
+      }
+      .result-pct {
+        font-size: 28px;
+        font-weight: 600;
+        color: #9c27b0;
+        margin-bottom: 15px;
+      }
+      .result-msg {
+        font-size: 20px;
+        color: #555;
+        margin-bottom: 25px;
+      }
+      .result-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div id="quizGame">
+        <div class="header">
+          <div class="score">
+            Score: <span id="score">0</span> / <span id="total">0</span>
+            <div class="stats">
+              Last: <span id="lastScore">0</span> | Best:
+              <span id="bestScore">0</span> | Attempts:
+              <span id="attempts">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="content" id="quizContent">
+          <h1 class="title">Sentences Quiz</h1>
+          <p class="question-counter">
+            Question <span id="currentQuestion">1</span> of
+            <span id="totalQuestions">5</span>
+          </p>
+          <div class="sentence-target" id="sentenceTarget">
+            Drop words here...
+          </div>
+          <div class="words-container" id="wordsContainer"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </div>
+      <div id="results"></div>
+    </div>
+
+    <script>
+      const sentences = [
+        { correct: "I love learning English" },
+        { correct: "She is reading a book" },
+        { correct: "They are playing football" },
+        { correct: "The cat is sleeping" },
+        { correct: "He drinks milk every morning" },
+      ];
+
+      let quizData = [],
+        currentQuestion = 0,
+        score = 0,
+        userSentence = [];
+
+      const sentenceTarget = document.getElementById("sentenceTarget");
+      const wordsContainer = document.getElementById("wordsContainer");
+      const feedback = document.getElementById("feedback");
+      const progressBar = document.getElementById("progressBar");
+      const scoreDisplay = document.getElementById("score");
+      const totalDisplay = document.getElementById("total");
+      const currentQNum = document.getElementById("currentQuestion");
+      const totalQNum = document.getElementById("totalQuestions");
+      const resultsDiv = document.getElementById("results");
+      const lastScoreSpan = document.getElementById("lastScore");
+      const bestScoreSpan = document.getElementById("bestScore");
+      const attemptsSpan = document.getElementById("attempts");
+
+      function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+      }
+
+      function loadStats() {
+        const stats = JSON.parse(localStorage.getItem("quiz_sentences")) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+        lastScoreSpan.textContent = stats.last;
+        bestScoreSpan.textContent = stats.best;
+        attemptsSpan.textContent = stats.attempts;
+      }
+      function saveStats() {
+        const stats = JSON.parse(localStorage.getItem("quiz_sentences")) || {
+          last: 0,
+          best: 0,
+          attempts: 0,
+        };
+        stats.last = score;
+        stats.best = Math.max(stats.best, score);
+        stats.attempts += 1;
+        localStorage.setItem("quiz_sentences", JSON.stringify(stats));
+        loadStats();
+      }
+
+      function generateQuiz() {
+        quizData = shuffle(sentences).slice(0, 5);
+        totalDisplay.textContent = quizData.length;
+        totalQNum.textContent = quizData.length;
+      }
+
+      function loadQuestion() {
+        if (currentQuestion >= quizData.length) {
+          showResults();
+          return;
+        }
+
+        userSentence = [];
+        feedback.textContent = "";
+        sentenceTarget.innerHTML = "Drop words here...";
+
+        const sentence = quizData[currentQuestion].correct;
+        const words = shuffle(sentence.split(" "));
+
+        wordsContainer.innerHTML = "";
+        words.forEach((word) => {
+          const btn = document.createElement("button");
+          btn.textContent = word;
+          btn.className = "word";
+          btn.draggable = true;
+          btn.addEventListener("dragstart", dragStart);
+          wordsContainer.appendChild(btn);
+        });
+
+        sentenceTarget.addEventListener("dragover", dragOver);
+        sentenceTarget.addEventListener("drop", dropWord);
+
+        currentQNum.textContent = currentQuestion + 1;
+        updateProgress();
+      }
+
+      function dragStart(e) {
+        e.dataTransfer.setData("text", e.target.textContent);
+        e.target.style.opacity = "0.5";
+      }
+      function dragOver(e) {
+        e.preventDefault();
+      }
+      function dropWord(e) {
+        e.preventDefault();
+        const word = e.dataTransfer.getData("text");
+        const draggedBtn = [...wordsContainer.children].find(
+          (btn) => btn.textContent === word
+        );
+        if (draggedBtn) {
+          draggedBtn.remove();
+          userSentence.push(word);
+          updateSentence();
+          draggedBtn.style.opacity = "1";
+        }
+        if (
+          userSentence.length ===
+          quizData[currentQuestion].correct.split(" ").length
+        )
+          checkAnswer();
+      }
+
+      function updateSentence() {
+        sentenceTarget.innerHTML = userSentence
+          .map(
+            (w) =>
+              `<span style="margin:5px;font-weight:600;color:#7b1fa2;">${w}</span>`
+          )
+          .join("");
+      }
+
+      function checkAnswer() {
+        const correct = quizData[currentQuestion].correct;
+        const user = userSentence.join(" ");
+        if (user === correct) {
+          feedback.style.color = "#388e3c";
+          feedback.textContent = "✅ Correct!";
+          score++;
+          scoreDisplay.textContent = score;
+        } else {
+          feedback.style.color = "#d32f2f";
+          feedback.textContent = `❌ Correct: "${correct}"`;
+        }
+
+        saveStats();
+        setTimeout(() => {
+          currentQuestion++;
+          loadQuestion();
+        }, 2000);
+      }
+
+      function updateProgress() {
+        progressBar.style.width =
+          (currentQuestion / quizData.length) * 100 + "%";
+      }
+
+      function showResults() {
+        const percentage = Math.round((score / quizData.length) * 100);
+        let message = "",
+          msgColor = "";
+        if (percentage === 100) {
+          message = "Perfect Score! 🌟";
+          msgColor = "#f59e0b";
+        } else if (percentage >= 80) {
+          message = "Excellent! 🏆";
+          msgColor = "#10b981";
+        } else if (percentage >= 60) {
+          message = "Good Job! 👍";
+          msgColor = "#3b82f6";
+        } else {
+          message = "Keep Practicing! 💪";
+          msgColor = "#ef4444";
+        }
+
+        document.getElementById("quizGame").style.display = "none";
+        resultsDiv.innerHTML = `
+    <div class="result-card">
+      <h1 class="title">Quiz Complete! 🎉</h1>
+      <p class="result-score">${score} / ${quizData.length}</p>
+      <p class="result-pct" style="color:#9c27b0;">${percentage}%</p>
+      <p class="result-msg" style="color:${msgColor}">${message}</p>
+      <div class="result-btns">
+        <button class="play-again-btn" onclick="restartQuiz()">Play Again</button>
+        <button class="nav-btn" onclick="goHome()">🏠 Home</button>
+        <button class="nav-btn" onclick="goToColors()">🎨 Colors Quiz</button>
+      </div>
+    </div>
+  `;
+        resultsDiv.style.display = "block";
+      }
+
+      function restartQuiz() {
+        document.getElementById("quizGame").style.display = "block";
+        resultsDiv.style.display = "none";
+        currentQuestion = 0;
+        score = 0;
+        scoreDisplay.textContent = "0";
+        generateQuiz();
+        loadQuestion();
+      }
+
+      function goBack() {
+        window.location.href = "index.html";
+      }
+      function goHome() {
+        window.location.href = "index.html";
+      }
+      function goToColors() {
+        window.location.href = "color-quiz.html";
+      }
+
+      window.onload = () => {
+        loadStats();
+        generateQuiz();
+        loadQuestion();
+      };
+    </script>
+  </body>
+</html>
